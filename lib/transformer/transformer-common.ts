@@ -62,3 +62,44 @@ export function convertKnownValueToString(value: any) {
 }
 
 export const stringifyError = (value: any) => JSON.stringify(value, null, 1)
+
+/**
+ * Joins `values` with `separator`, backslash-escaping any literal backslash
+ * or separator occurring inside an element first. Without this, an element
+ * that happens to contain the separator (e.g. `"auth0|abc123"` with the
+ * default `|` separator) would be indistinguishable from an actual
+ * array boundary, corrupting the array on the next `splitUnescaped` call.
+ */
+export const joinEscaped = (values: any[], separator: string): string =>
+  values.map(value => escapeSeparator(String(value), separator)).join(separator)
+
+const escapeSeparator = (value: string, separator: string): string =>
+  value.split('\\').join('\\\\').split(separator).join(`\\${separator}`)
+
+/**
+ * The inverse of `joinEscaped`: splits `value` on occurrences of `separator`
+ * that aren't escaped with a preceding backslash, then removes the escaping
+ * backslashes from each resulting element.
+ */
+export const splitUnescaped = (value: string, separator: string): string[] => {
+  const result: string[] = []
+  let current = ''
+  let index = 0
+
+  while (index < value.length) {
+    if (value[index] === '\\' && index + 1 < value.length) {
+      current += value[index + 1]
+      index += 2
+    } else if (value.startsWith(separator, index)) {
+      result.push(current)
+      current = ''
+      index += separator.length
+    } else {
+      current += value[index]
+      index++
+    }
+  }
+
+  result.push(current)
+  return result
+}

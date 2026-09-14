@@ -104,6 +104,9 @@ describe("#fromRedisHash", () => {
       ["converts a string[] from a delimited string with a custom delimiter", { aSeparatedStringArray: SOME_STRINGS.join(',') }, { aSeparatedStringArray: SOME_STRINGS }],
       ["converts a string[] from an empty string", { aStringArray: "" }, { aStringArray: [ '' ] }],
       ["converts a string[] from an undefined", {}, { aStringArray: [] }],
+      ["unescapes a separator character occurring inside a string[] element", { aStringArray: 'auth0\\|abc123|plain' }, { aStringArray: [ 'auth0|abc123', 'plain' ] }],
+      ["unescapes a literal backslash inside a string[] element", { aStringArray: 'a\\\\b|c' }, { aStringArray: [ 'a\\b', 'c' ] }],
+      ["unescapes a separator character with a custom delimiter", { aSeparatedStringArray: 'a\\,b,c' }, { aSeparatedStringArray: [ 'a,b', 'c' ] }],
 
     ])('%s', (_, hashData: RedisHashData, expected) => {
       const actual = fromRedisHash(schema, hashData)

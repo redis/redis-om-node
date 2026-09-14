@@ -1,6 +1,6 @@
 import { Field, Schema } from "../schema"
 import { RedisHashData } from "../client"
-import { convertEpochStringToDate, convertStringToNumber, convertStringToPoint, isNotNullish, isNullish, isNumberString, isPointString, stringifyError } from "./transformer-common"
+import { convertEpochStringToDate, convertStringToNumber, convertStringToPoint, isNotNullish, isNullish, isNumberString, isPointString, splitUnescaped, stringifyError } from "./transformer-common"
 import { EntityData } from "../entity"
 import { InvalidHashValue } from "../error"
 
@@ -41,4 +41,4 @@ function convertKnownValueFromString(field: Field, value: string): any {
   }
 }
 
-const convertStringToStringArray = (value: string, separator: string): string[] => value.split(separator)
+const convertStringToStringArray = (value: string, separator: string): string[] => splitUnescaped(value, separator)
