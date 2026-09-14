@@ -53,4 +53,16 @@ describe("save and fetch a string[] on a Hash whose elements contain the separat
 
     expect(retrieved.metadata).toEqual(['a\\b', 'c'])
   })
+
+  it('correctly reads data written directly (as if by a version before this fix), where an element contains a literal backslash not adjacent to the separator', async () => {
+    // simulates pre-existing HASH data written by the old plain .join(), with
+    // no escaping -- a save()+fetch() round-trip through only the new code
+    // can't catch a backward-compatibility regression here, since it would
+    // be self-consistent even if the escaping scheme corrupted legacy data
+    await redis.hSet('save-hash-separator:1', { metadata: ['C:\\Users\\foo', 'bar'].join('|') })
+
+    const retrieved = await repository.fetch('1')
+
+    expect(retrieved.metadata).toEqual(['C:\\Users\\foo', 'bar'])
+  })
 })

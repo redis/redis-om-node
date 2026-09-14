@@ -105,13 +105,25 @@ describe("#fromRedisHash", () => {
       ["converts a string[] from an empty string", { aStringArray: "" }, { aStringArray: [ '' ] }],
       ["converts a string[] from an undefined", {}, { aStringArray: [] }],
       ["unescapes a separator character occurring inside a string[] element", { aStringArray: 'auth0\\|abc123|plain' }, { aStringArray: [ 'auth0|abc123', 'plain' ] }],
-      ["unescapes a literal backslash inside a string[] element", { aStringArray: 'a\\\\b|c' }, { aStringArray: [ 'a\\b', 'c' ] }],
+      ["leaves a literal backslash not adjacent to the separator untouched in a string[] element", { aStringArray: 'a\\b|c' }, { aStringArray: [ 'a\\b', 'c' ] }],
+      ["reads pre-existing data written before escaping was added, unaffected by the separator character, unchanged", { aStringArray: 'C:\\Users\\foo|bar' }, { aStringArray: [ 'C:\\Users\\foo', 'bar' ] }],
       ["unescapes a separator character with a custom delimiter", { aSeparatedStringArray: 'a\\,b,c' }, { aSeparatedStringArray: [ 'a,b', 'c' ] }],
 
     ])('%s', (_, hashData: RedisHashData, expected) => {
       const actual = fromRedisHash(schema, hashData)
       expect(actual).not.toBe(hashData)
       expect(actual).toEqual(expect.objectContaining(expected))
+    })
+
+    it("documents a known limitation: an element ending in a literal backslash immediately before the separator reads back merged with the next element", () => {
+      // ["abc\\", "def"] stored (pre- or post-fix, since neither escapes a
+      // backslash that isn't itself escaping a separator) as "abc\|def" --
+      // indistinguishable from an escaped separator. This is the one case
+      // a single-character escape scheme can't disambiguate; everything
+      // else (a backslash anywhere else, with or without the separator
+      // present elsewhere) round-trips correctly.
+      const actual = fromRedisHash(schema, { aStringArray: 'abc\\|def' })
+      expect(actual).toEqual(expect.objectContaining({ aStringArray: [ 'abc|def' ] }))
     })
 
     it.each([

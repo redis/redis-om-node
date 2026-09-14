@@ -133,7 +133,7 @@ describe("#toRedisHash", () => {
       ["converts a string[] with a single empty string to an empty string", { aStringArray: [ '' ] }, { aStringArray: "" }],
       ["converts an empty string[] to undefined", { aStringArray: [] }, {}],
       ["escapes a separator character occurring inside a string[] element", { aStringArray: [ 'auth0|abc123', 'plain' ] }, { aStringArray: 'auth0\\|abc123|plain' }],
-      ["escapes a literal backslash inside a string[] element", { aStringArray: [ 'a\\b', 'c' ] }, { aStringArray: 'a\\\\b|c' }],
+      ["leaves a literal backslash not adjacent to the separator untouched in a string[] element", { aStringArray: [ 'a\\b', 'c' ] }, { aStringArray: 'a\\b|c' }],
       ["escapes a separator character with a custom delimiter", { aSeparatedStringArray: [ 'a,b', 'c' ] }, { aSeparatedStringArray: 'a\\,b,c' }],
 
     ])('%s', (_, data, expected) => {
