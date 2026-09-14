@@ -1,6 +1,6 @@
 import { Field, Schema } from "../schema"
 import { RedisHashData } from "../client"
-import { convertBooleanToString, convertDateToString, convertEpochDateToString, convertIsoDateToString, convertNumberToString, convertPointToString, isArray, isBoolean, isDate, isDateString, isNotNullish, isNumber, isObject, isPoint, isString, stringifyError } from "./transformer-common"
+import { convertBooleanToString, convertDateToString, convertEpochDateToString, convertIsoDateToString, convertNumberToString, convertPointToString, isArray, isBoolean, isDate, isDateString, isNotNullish, isNumber, isObject, isPoint, isString, joinEscaped, stringifyError } from "./transformer-common"
 import { EntityData } from "../entity"
 import { InvalidHashInput, NestedHashInput, RedisOmError, ArrayHashInput } from "../error"
 
@@ -60,4 +60,4 @@ function convertUnknownValueToString(key: string, value: any): string {
   return value.toString()
 }
 
-const convertStringArrayToString = (value: string[], separator: string): string => value.join(separator)
+const convertStringArrayToString = (value: string[], separator: string): string => joinEscaped(value, separator)

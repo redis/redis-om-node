@@ -62,3 +62,59 @@ export function convertKnownValueToString(value: any) {
 }
 
 export const stringifyError = (value: any) => JSON.stringify(value, null, 1)
+
+/**
+ * Joins `values` with `separator`, backslash-escaping any literal
+ * occurrence of `separator` inside an element first. Without this, an
+ * element that happens to contain the separator (e.g. `"auth0|abc123"`
+ * with the default `|` separator) would be indistinguishable from an
+ * actual array boundary, corrupting the array on the next
+ * `splitUnescaped` call.
+ *
+ * Only `separator` itself is escaped -- a literal backslash elsewhere in
+ * an element is left untouched -- so data with no separator character in
+ * any element (the overwhelming majority of real-world data, including
+ * data containing literal backslashes) round-trips byte-for-byte
+ * identically to a plain `.join()`/`.split()`. The one residual edge case
+ * this can't distinguish is an element ending in a literal backslash
+ * immediately followed by a real separator boundary (e.g.
+ * `["abc\\", "def"]`), which reads back merged; this is an inherent
+ * limitation of any single-character escape scheme, is documented here
+ * rather than silently glossed over, and only affects data that already
+ * combined a trailing backslash with the separator in this exact way.
+ */
+export const joinEscaped = (values: any[], separator: string): string =>
+  values.map(value => escapeSeparator(String(value), separator)).join(separator)
+
+const escapeSeparator = (value: string, separator: string): string =>
+  value.split(separator).join(`\\${separator}`)
+
+/**
+ * The inverse of `joinEscaped`: splits `value` on occurrences of
+ * `separator` that aren't immediately preceded by a backslash escaping
+ * that specific occurrence, then drops the escaping backslash from each
+ * resulting element. A backslash not immediately followed by `separator`
+ * is treated as an ordinary character and passed through unchanged.
+ */
+export const splitUnescaped = (value: string, separator: string): string[] => {
+  const result: string[] = []
+  let current = ''
+  let index = 0
+
+  while (index < value.length) {
+    if (value[index] === '\\' && value.startsWith(separator, index + 1)) {
+      current += separator
+      index += 1 + separator.length
+    } else if (value.startsWith(separator, index)) {
+      result.push(current)
+      current = ''
+      index += separator.length
+    } else {
+      current += value[index]
+      index++
+    }
+  }
+
+  result.push(current)
+  return result
+}

@@ -132,6 +132,9 @@ describe("#toRedisHash", () => {
       ["coerces numbers and booleans in a string[] to string with a custom delimiter", { aSeparatedStringArray: [ A_STRING, A_NUMBER, true] }, { aSeparatedStringArray: [A_STRING, A_NUMBER_STRING, 'true'].join(',') }],
       ["converts a string[] with a single empty string to an empty string", { aStringArray: [ '' ] }, { aStringArray: "" }],
       ["converts an empty string[] to undefined", { aStringArray: [] }, {}],
+      ["escapes a separator character occurring inside a string[] element", { aStringArray: [ 'auth0|abc123', 'plain' ] }, { aStringArray: 'auth0\\|abc123|plain' }],
+      ["leaves a literal backslash not adjacent to the separator untouched in a string[] element", { aStringArray: [ 'a\\b', 'c' ] }, { aStringArray: 'a\\b|c' }],
+      ["escapes a separator character with a custom delimiter", { aSeparatedStringArray: [ 'a,b', 'c' ] }, { aSeparatedStringArray: 'a\\,b,c' }],
 
     ])('%s', (_, data, expected) => {
       const actual = toRedisHash(schema, data)
